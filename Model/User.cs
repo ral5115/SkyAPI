@@ -1,38 +1,38 @@
 ﻿namespace SkyApi.Models
 {
-    public class Usuario
+    public class User
     {
         public string idUsuario { get; set; }
         public string usuario { get; set; }
         public string passrowd { get; set; }
         public string rol { get; set; }
 
-        public static List<Usuario> DB()
+        public static List<User> DB()
         {
-            var list = new List<Usuario>()
+            var list = new List<User>()
             {
-                new Usuario
+                new User
                 {
                     idUsuario = "1",
                     usuario = "rey",
                     passrowd = "123.",
                     rol = "administrador"
                 },
-                new Usuario
+                new User
                 {
                     idUsuario = "2",
                     usuario = "Marcos",
                     passrowd = "123.",
                     rol = "empleado"
                 },
-                new Usuario
+                new User
                 {
                     idUsuario = "3",
                     usuario = "Lucas",
                     passrowd = "123.",
                     rol = "asesor"
                 },
-                new Usuario
+                new User
                 {
                     idUsuario = "4",
                     usuario = "Juan",
