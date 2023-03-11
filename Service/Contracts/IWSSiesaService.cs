@@ -8,7 +8,7 @@ using System.Xml.Linq;
 
 namespace SkyApi.Service.Contracts
 {
-    interface IWSSiesaService
+    public interface IWSSiesaService
     {
         public string SendInformationWS(string xml, string cia);
         public XElement SendQueryWS(QueryWSSiesa query);

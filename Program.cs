@@ -59,6 +59,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 builder.Services.AddScoped<IJWTService, JWTService>();
 builder.Services.AddScoped<IWSSiesaService, WSSiesaService>();
 builder.Services.AddScoped<IPlaneBuilderService, PlaneBuilderService>();
+builder.Services.AddScoped<IIntegrationService, IntegrationService>();
 
 
 

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SkyApi.Service.Contracts
 {
-    interface IIntegrationService
+    public interface IIntegrationService
     {
         string ExecuteIntegration(List<JObject> value);
     }

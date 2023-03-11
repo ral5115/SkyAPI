@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SkyApi.Repository
 {
-    interface IConectorStructRepository
+    public interface IConectorStructRepository
     {
         DataSet GetStruct();
     }

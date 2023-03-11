@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -12,6 +13,8 @@ namespace SkyApi.Service
     public class PlaneBuilderService : IPlaneBuilderService
     {
         StringBuilder _plane;
+        int consectLine = 1;
+        public static IConfiguration Configuration { get; set; }
 
         public string BuildInitial(DataSet structure, JObject json)
         {
@@ -284,6 +287,47 @@ namespace SkyApi.Service
             return _plane.ToString();
         }
 
-        
+        public string BuildPlane(List<JObject> value, DataSet structure)
+        {
+            _plane.Append(BuildInitial(structure, value[0]));//construye linea inicial
+
+            for (int j = 0; j < value.Count; j++)//recorre la lista de registros a enviar
+            {
+
+                string ConectorType = (string)value[j]["Conector"];//extrae el nombre del conector
+                JObject json = value[j];//extrae json del conector a enviar
+
+                _plane.Append(BuildMasters(structure, json, ref consectLine));//construye encabezados o maestros
+                string Pano = _plane.ToString();
+                _plane.Append(BuildDetails(structure, json, ref consectLine));//construye movimientos
+
+
+            }
+
+            _plane.Append(BuildFinal(structure, value[0], ref consectLine));//construye linea final
+
+            GeneratePlane(_plane.ToString());
+
+            //Arma el plano
+            return _plane.ToString();
+
+        }
+
+        public void GeneratePlane(string plane)
+        {
+            //Crea plano sin etiquetas
+            String PlanoSinEtiquetas = plane.Replace("<Linea>", "").Replace("</Linea>", "");
+
+            var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json");
+            Configuration = builder.Build();
+
+            //Genera plano en carpeta publica si esta el parametro en True
+            if (Configuration.GetSection("GeneratePlane").Value.Equals("True"))
+            {
+                var SavePlane = new StreamWriter($@"C:\Users\Public\Documents\Pedido{DateTime.Now.ToString("ddMMyyyy")}.txt");
+                SavePlane.WriteLine(PlanoSinEtiquetas);
+                SavePlane.Close();
+            }
+        }
     }
 }
