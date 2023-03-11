@@ -4,7 +4,7 @@
     {
         public string idUsuario { get; set; }
         public string usuario { get; set; }
-        public string passrowd { get; set; }
+        public string password { get; set; }
         public string rol { get; set; }
 
         public static List<User> DB()
@@ -15,28 +15,28 @@
                 {
                     idUsuario = "1",
                     usuario = "rey",
-                    passrowd = "123.",
+                    password = "123.",
                     rol = "administrador"
                 },
                 new User
                 {
                     idUsuario = "2",
                     usuario = "Marcos",
-                    passrowd = "123.",
+                    password = "123.",
                     rol = "empleado"
                 },
                 new User
                 {
                     idUsuario = "3",
                     usuario = "Lucas",
-                    passrowd = "123.",
+                    password = "123.",
                     rol = "asesor"
                 },
                 new User
                 {
                     idUsuario = "4",
                     usuario = "Juan",
-                    passrowd = "123.",
+                    password = "123.",
                     rol = "administrador"
                 }
             };

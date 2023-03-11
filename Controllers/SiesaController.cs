@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json.Linq;
 using SkyApi.Model;
@@ -22,6 +23,7 @@ namespace SkyApi.Controllers
 
         // POST api/values
         [HttpPost]
+        [Authorize]
         public string Post([FromBody] List<JObject> value)
         {
 
@@ -94,6 +96,7 @@ namespace SkyApi.Controllers
 
         [Route("Query")]
         [HttpPost]
+        [Authorize]
         public IActionResult Post([FromBody] QueryWSSiesa value)
         {
             try
@@ -110,6 +113,7 @@ namespace SkyApi.Controllers
         }
 
         [HttpGet]
+        [Authorize]
         public string Get()
         {
             return "Servicio SKYApi Ejecutandose...";

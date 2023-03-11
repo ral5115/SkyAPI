@@ -21,22 +21,17 @@ namespace SkyApi.Service
         }
         public dynamic TokenGeneration(User user)
         {
-            //var data = JsonConvert.DeserializeObject<dynamic>(optData.ToString());
+            User usuario = User.DB().Where(x => x.usuario == user.usuario && x.password == user.password).FirstOrDefault();
 
-            //string user = data.usuario.ToString();
-            //string password = data.password.ToString();
-
-            //User usuario = User.DB().Where(x => x.usuario == user && x.passrowd == password).FirstOrDefault();
-
-            //if (usuario == null)
-            //{
-            //    return new
-            //    {
-            //        success = false,
-            //        message = "Credenciales incorrectas",
-            //        result = ""
-            //    };
-            //}
+            if (usuario == null)
+            {
+                return new
+                {
+                    success = false,
+                    message = "Credenciales incorrectas",
+                    result = ""
+                };
+            }
 
             var jwt = _configuration.GetSection("Jwt").Get<Jwt>();
 
