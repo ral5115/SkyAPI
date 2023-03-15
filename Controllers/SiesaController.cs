@@ -24,7 +24,7 @@ namespace SkyApi.Controllers
 
         // POST api/values
         [HttpPost]
-        [Authorize]
+        //[Authorize]
         public string Post([FromBody] List<JObject> value)
         {
             if (value == null)
