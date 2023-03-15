@@ -1,0 +1,50 @@
+[
+  {
+    "Conector": "Pedidos",
+    "f430_id_tipo_docto": "PDV",
+    "f430_id_fecha": "20211218",
+    "f430_id_tercero_fact": "1233890401",
+    "f430_id_sucursal_fact": "001",
+    "f430_id_tercero_rem": "1233890401",
+    "f430_id_sucursal_rem": "001",
+    "f430_id_tipo_cli_fact": "001",
+    "f430_fecha_entrega": "20211219",
+    "f430_num_dias_entrega": "1",
+    "f430_num_docto_referencia": "A134-132",
+    "f430_id_cond_pago": "11",
+    "f430_notas": "Ped: A134-132",
+    "f430_id_tercero_vendedor": "107",
+    "PedidoMov": [
+      {
+        "f431_id_tipo_docto": "PDV",
+        "f431_nro_registro": "1",
+        "f431_id_item": "",
+        "f431_referencia_item": "102022",
+        "f431_id_bodega": "BPT03",
+        "f431_id_un_movto": "01",
+        "f431_fecha_entrega": "20211219",
+        "f431_num_dias_entrega": "1",
+        "f431_id_lista_precio": "002",
+        "f431_id_unidad_medida": "UND",
+        "f431_cant_pedida_base": "12",
+        "f431_precio_unitario": "13936",
+        "f431_notas": ""
+      },
+      {
+        "f431_id_tipo_docto": "PDV",
+        "f431_nro_registro": "2",
+        "f431_id_item": "",
+        "f431_referencia_item": "102020",
+        "f431_id_bodega": "BPT03",
+        "f431_id_un_movto": "01",
+        "f431_fecha_entrega": "20211219",
+        "f431_num_dias_entrega": "1",
+        "f431_id_lista_precio": "002",
+        "f431_id_unidad_medida": "UND",
+        "f431_cant_pedida_base": "18",
+        "f431_precio_unitario": "13936",
+        "f431_notas": ""
+      }
+    ]
+  }
+]
