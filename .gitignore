@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/Properties/ServiceDependencies/SkyApiV2 - Web Deploy/profile.arm.json
+/.config/dotnet-tools.json
