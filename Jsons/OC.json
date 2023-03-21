@@ -1,0 +1,42 @@
+[
+  {
+    "Conector": "OrdenesCompra",
+    "f420_id_co": "015",
+    "f420_id_tipo_docto": "SCP",
+    "f420_consec_docto": "1",
+    "f420_fecha": "20230315",
+    "f420_id_tercero_sol_comp": "94432434",
+    "f420_id_tercero_prov": "901376126",
+    "f420_id_sucursal_prov": "001",
+    "OCMov": [
+      {
+        "f421_id_co": "015",
+        "f421_id_tipo_docto": "SCP",
+        "f421_consec_docto": "1",
+        "f421_nro_registro": "1",
+        "f421_id_bodega": "P2ALM",
+        "f421_id_co_movto": "015",
+        "f421_id_ccosto_movto": "G10518",
+        "f421_id_unidad_medida": "UND",
+        "f421_cant_pedida_base": "1",
+        "f421_fecha_entrega": "20230315",
+        "f421_id_item": "1",
+        "f421_id_un_movto": "99"
+      },
+      {
+        "f421_id_co": "015",
+        "f421_id_tipo_docto": "SCP",
+        "f421_consec_docto": "1",
+        "f421_nro_registro": "2",
+        "f421_id_bodega": "P2ALM",
+        "f421_id_co_movto": "015",
+        "f421_id_ccosto_movto": "G10518",
+        "f421_id_unidad_medida": "UND",
+        "f421_cant_pedida_base": "1",
+        "f421_fecha_entrega": "20230315",
+        "f421_id_item": "2",
+        "f421_id_un_movto": "99"
+      }
+    ]
+  }
+]
