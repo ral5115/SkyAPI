@@ -27,7 +27,7 @@ namespace SkyApi.Service
                 //valida su se esta enviando variable o fija la compañia
                 if (structureDetail[structureDetail.Length - 1]["Fuente"].ToString() == "")
                 {
-                    plane.Append(structureDetail[structureDetail.Length - 1]["ValorFijo"].ToString());
+                    plane.Append(structureDetail[structureDetail.Length - 1]["ValorFijo"].ToString().PadLeft(3, '0'));
                 }
                 else
                 {
@@ -259,19 +259,18 @@ namespace SkyApi.Service
                 plane.AppendLine();
                 consectLine++;
                 plane.Append("<Linea>" + (consectLine).ToString().PadLeft(7, '0'));
+                plane.Append("99990001");
 
-                for (int i = 0; i < structureDetail.Length; i++)
+                if (structureDetail[structureDetail.Length - 1]["Fuente"].ToString() == "")
                 {
-                    if (structureDetail[i]["Fuente"].ToString() == "")
-                    {
-                        plane.Append(structureDetail[i]["ValorFijo"].ToString());
-                    }
-                    else
-                    {
-                        plane.Append(((string)json[structureDetail[i]["Fuente"].ToString()]).PadLeft(3, '0'));
-
-                    }
+                    plane.Append(structureDetail[structureDetail.Length - 1]["ValorFijo"].ToString().PadLeft(3, '0'));
                 }
+                else
+                {
+                    plane.Append(((string)json[structureDetail[structureDetail.Length - 1]["Fuente"].ToString()]).PadLeft(3, '0'));
+
+                }
+                
                 plane.Append("</Linea>");
 
             }
@@ -321,7 +320,7 @@ namespace SkyApi.Service
             //Genera plano en carpeta publica si esta el parametro en True
             if (Configuration.GetSection("GeneratePlane").Value.Equals("True"))
             {
-                var SavePlane = new StreamWriter($@"C:\Users\Public\Documents\Pedido{DateTime.Now.ToString("ddMMyyyy")}.txt");
+                var SavePlane = new StreamWriter($@"C:\Users\Public\Documents\Integration{DateTime.Now.ToString("ddMMyyyy")}.txt");
                 SavePlane.WriteLine(PlanoSinEtiquetas);
                 SavePlane.Close();
             }
