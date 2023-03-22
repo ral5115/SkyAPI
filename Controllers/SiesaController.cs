@@ -19,7 +19,7 @@ namespace SkyApi.Controllers
         public SiesaController(IIntegrationService integrationService, IWSSiesaService wsSiesaService)
         {
             _integrationService = integrationService;
-            _wsSiesaService = wsSiesaService;   
+            _wsSiesaService = wsSiesaService;
         }
 
         // POST api/values
@@ -31,18 +31,17 @@ namespace SkyApi.Controllers
             {
                 return "invalid request: no playload";
             }
-            
+
             return _integrationService.ExecuteIntegration(value);
         }
 
         [Route("Query")]
         [HttpPost]
-        [Authorize]
+        //[Authorize]
         public IActionResult Post([FromBody] QueryWSSiesa value)
         {
             try
             {
-                _wsSiesaService = new WSSiesaService();
                 return Ok(_wsSiesaService.SendQueryWS(value));
             }
             catch (Exception e)
@@ -54,7 +53,7 @@ namespace SkyApi.Controllers
         }
 
         [HttpGet]
-        [Authorize]
+        //[Authorize]
         public string Get()
         {
             return "Servicio SKYApi Ejecutandose...";

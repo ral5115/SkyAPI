@@ -1,4 +1,5 @@
-﻿using SkyApi.Model;
+﻿using Microsoft.Extensions.Configuration;
+using SkyApi.Model;
 using SkyApi.Service.Contracts;
 using System;
 using System.Collections.Generic;
@@ -12,8 +13,15 @@ namespace SkyApi.Service
 {
     public class WSSiesaService : IWSSiesaService
     {
-        public WSUNOEESoapClient wsSiesa = new WSUNOEESoapClient(WSUNOEESoapClient.EndpointConfiguration.WSUNOEESoap);
+        public WSUNOEESoapClient wsSiesa;
+        public IConfiguration Configuration;
 
+        public WSSiesaService()
+        {
+            wsSiesa = new WSUNOEESoapClient(WSUNOEESoapClient.EndpointConfiguration.WSUNOEESoap);
+            var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json");
+            Configuration = builder.Build();
+        }
 
         public string SendInformationWS(string xml, string cia)
         {
@@ -21,16 +29,14 @@ namespace SkyApi.Service
             try
             {
                 string xmlSend;
-                //wsSIESA.WSUNOEESoap ws = new wsSIESA.WSUNOEESoapClient(wsSIESA.WSUNOEESoapClient.EndpointConfiguration.WSUNOEESoap);
-
                 var request = new wsSiesa.ImportarXMLRequest();
 
 
                 xmlSend = "<Importar>";
-                xmlSend += "<NombreConexion>produccion</NombreConexion>";
+                xmlSend += $"<NombreConexion>{Configuration.GetSection("SiesaConnection").Value}</NombreConexion>";
                 xmlSend += $"<IdCia>{cia}</IdCia>";
-                xmlSend += "<Usuario>easy.sales</Usuario>";
-                xmlSend += "<Clave>34s12020</Clave>";
+                xmlSend += $"<Usuario>{Configuration.GetSection("SiesaUser").Value}</Usuario>";
+                xmlSend += $"<Clave>{Configuration.GetSection("SiesaPwd").Value}</Clave>";
                 xmlSend += "<Datos>";
                 xmlSend += xml;
                 xmlSend += "</Datos>";
@@ -40,7 +46,6 @@ namespace SkyApi.Service
                 request.pvstrDatos = xmlSend;
 
                 var result = wsSiesa.ImportarXMLAsync(request).Result;
-                //var result = ws.ImportarXMLAsync(request).Result;
 
                 if (result.printTipoError == 0)
                 {
@@ -64,14 +69,13 @@ namespace SkyApi.Service
         {
             try
             {
-                DataSet data = new DataSet();
                 string xml = "<Consulta>";
-                xml += $"<NombreConexion>{query.ConectionName}</NombreConexion>";
+                xml += $"<NombreConexion>{Configuration.GetSection("SiesaConnection").Value}</NombreConexion>";
                 xml += $"<IdCia>{query.Cia}</IdCia>";
                 xml += $"<IdProveedor>{query.Provider}</IdProveedor>";
                 xml += $"<IdConsulta>{query.NameQuery}</IdConsulta>";
-                xml += $"<Usuario>{query.User}</Usuario>";
-                xml += $"<Clave>{query.Pass}</Clave>";
+                xml += $"<Usuario>{Configuration.GetSection("SiesaUser").Value}</Usuario>";
+                xml += $"<Clave>{Configuration.GetSection("SiesaPwd").Value}</Clave>";
                 xml += "<Parametros>";
                 for (int i = 0; i < query.Filters.Count; i++)
                 {
@@ -81,7 +85,6 @@ namespace SkyApi.Service
                 xml += "</Parametros>";
                 xml += "</Consulta>";
 
-                //wsSIESA.WSUNOEESoap ws = new wsSIESA.WSUNOEESoapClient(wsSIESA.WSUNOEESoapClient.EndpointConfiguration.WSUNOEESoap);
                 var result = wsSiesa.EjecutarConsultaXMLAsync(xml).Result;
                 return result.Nodes[1];
 
