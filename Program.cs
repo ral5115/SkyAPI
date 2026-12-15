@@ -2,6 +2,7 @@
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SkyApi.Repository;
+using SkyApi.Repository.Contracts;
 using SkyApi.Service;
 using SkyApi.Service.Contracts;
 using System.Text;
@@ -62,6 +63,7 @@ builder.Services.AddScoped<IWSSiesaService, WSSiesaService>();
 builder.Services.AddScoped<IPlaneBuilderService, PlaneBuilderService>();
 builder.Services.AddScoped<IIntegrationService, IntegrationService>();
 builder.Services.AddScoped<IConectorStructRepository, ConectorStructRepository>();
+builder.Services.AddScoped<IApiMonitorRepository, ApiMonitorRepository>();
 
 
 

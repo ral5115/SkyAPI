@@ -1,0 +1,9 @@
+{
+"nameQuery": "CART_DISP", 
+"provider": "SIESA",
+"cia": "1",
+"filters": [
+    "p_cia:1",
+    "p_nit:16843657"
+]
+}

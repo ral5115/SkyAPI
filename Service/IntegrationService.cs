@@ -1,6 +1,10 @@
 ﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using SkyApi.Model;
 using SkyApi.Repository;
+using SkyApi.Repository.Contracts;
 using SkyApi.Service.Contracts;
 using System;
 using System.Collections.Generic;
@@ -17,20 +21,31 @@ namespace SkyApi.Service
         private IPlaneBuilderService _planeBuilder;
         private IWSSiesaService _wsSiesa;
         private IConectorStructRepository _conectorRepository;
-        
+        private IApiMonitorRepository _apiMonitorRepository;
+        private IConfiguration _configuration;
+        private ILogger<IntegrationService> _logger;
+
+        private const string SuccessMessage = "Importacion Exitosa";
+        private const int DefaultRetryDelayMinutes = 5;
 
         public IntegrationService(IPlaneBuilderService planeBuilder, IWSSiesaService wsSiesa,
-                                    IConectorStructRepository conectorRepository)
+                                    IConectorStructRepository conectorRepository,
+                                    IApiMonitorRepository apiMonitorRepository,
+                                    IConfiguration configuration,
+                                    ILogger<IntegrationService> logger)
         {
             _planeBuilder = planeBuilder;
             _wsSiesa = wsSiesa;
             _conectorRepository = conectorRepository;
+            _apiMonitorRepository = apiMonitorRepository;
+            _configuration = configuration;
+            _logger = logger;
 
         }
 
         public string ExecuteIntegration(List<JObject> value)
         {
-
+            string response;
 
             try
             {
@@ -43,13 +58,44 @@ namespace SkyApi.Service
                 //Extrae compañia
                 string cia = PlanoSinEtiquetas.Substring(17, 1);                
                 //Envio de informacion por web service de Siesa
-                return _wsSiesa.SendInformationWS(Plano, cia);
+                response = _wsSiesa.SendInformationWS(Plano, cia);
 
             }
             catch (Exception e)
             {
 
-                return e.Message;
+                response = e.Message;
+            }
+
+            if (response != SuccessMessage)
+            {
+                RegisterFailure(value, response);
+            }
+
+            return response;
+        }
+
+        private void RegisterFailure(List<JObject> value, string error)
+        {
+            try
+            {
+                int delayMinutes = _configuration.GetValue<int?>("FailureMonitoring:RetryDelayMinutes") ?? DefaultRetryDelayMinutes;
+                DateTime now = DateTime.UtcNow;
+
+                var record = new ApiMonitorRecord
+                {
+                    PayloadJson = JsonConvert.SerializeObject(value),
+                    ErrorDetalle = error ?? string.Empty,
+                    FechaCreacion = now,
+                    UltimoIntento = now,
+                    ProximoIntento = now.AddMinutes(delayMinutes)
+                };
+
+                _apiMonitorRepository.InsertFailureAsync(record).GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Could not record failed transaction in api_monitor.");
             }
         }
     }

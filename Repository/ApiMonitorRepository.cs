@@ -1,0 +1,41 @@
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
+using SkyApi.Model;
+using SkyApi.Repository.Contracts;
+using System.Data;
+
+namespace SkyApi.Repository
+{
+    public class ApiMonitorRepository : IApiMonitorRepository
+    {
+        private readonly string _connectionString;
+
+        public ApiMonitorRepository(IConfiguration configuration)
+        {
+            _connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+        }
+
+        public async Task InsertFailureAsync(ApiMonitorRecord record, CancellationToken cancellationToken = default)
+        {
+            const string sql = @"
+                INSERT INTO dbo.api_monitor
+                    (payload_json, estado, error_detalle, intentos, fecha_creacion, ultimo_intento, proximo_intento)
+                VALUES
+                    (@PayloadJson, @Estado, @ErrorDetalle, @Intentos, @FechaCreacion, @UltimoIntento, @ProximoIntento);";
+
+            await using var connection = new SqlConnection(_connectionString);
+            await using var command = new SqlCommand(sql, connection);
+            command.Parameters.Add("@PayloadJson", SqlDbType.NVarChar, -1).Value = record.PayloadJson;
+            command.Parameters.Add("@Estado", SqlDbType.VarChar, 20).Value = record.Estado;
+            command.Parameters.Add("@ErrorDetalle", SqlDbType.NVarChar, -1).Value = record.ErrorDetalle;
+            command.Parameters.Add("@Intentos", SqlDbType.Int).Value = record.Intentos;
+            command.Parameters.Add("@FechaCreacion", SqlDbType.DateTime2).Value = record.FechaCreacion;
+            command.Parameters.Add("@UltimoIntento", SqlDbType.DateTime2).Value = record.UltimoIntento;
+            command.Parameters.Add("@ProximoIntento", SqlDbType.DateTime2).Value = record.ProximoIntento;
+
+            await connection.OpenAsync(cancellationToken);
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+}

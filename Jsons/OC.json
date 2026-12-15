@@ -1,16 +1,17 @@
 [
   {
     "Conector": "OrdenesCompra",
+	"F_CIA": 1,
     "f420_id_co": "015",
-    "f420_id_tipo_docto": "SCP",
+    "f420_id_tipo_docto": "SC",
     "f420_consec_docto": "1",
     "f420_fecha": "20230315",
-    "f420_id_tercero_sol_comp": "94432434",
-    "f420_id_tercero_solicit": "94432434",
+    "f420_id_tercero_sol_comp": "16771573",
+    "f420_id_tercero_solicit": "16771573",
     "OCMov": [
       {
         "f421_id_co": "015",
-        "f421_id_tipo_docto": "SCP",
+        "f421_id_tipo_docto": "SC",
         "f421_consec_docto": "1",
         "f421_nro_registro": "1",
         "f421_id_bodega": "P2ALM",
@@ -19,12 +20,12 @@
         "f421_id_unidad_medida": "UND",
         "f421_cant_pedida_base": "1",
         "f421_fecha_entrega": "20230315",
-        "f421_id_item": "1",
-        "f421_id_un_movto": "99"
+        "f421_id_item": "0007212",
+        "f421_id_un_movto": "001"
       },
       {
         "f421_id_co": "015",
-        "f421_id_tipo_docto": "SCP",
+        "f421_id_tipo_docto": "SC",
         "f421_consec_docto": "1",
         "f421_nro_registro": "2",
         "f421_id_bodega": "P2ALM",
@@ -33,8 +34,8 @@
         "f421_id_unidad_medida": "UND",
         "f421_cant_pedida_base": "1",
         "f421_fecha_entrega": "20230315",
-        "f421_id_item": "2",
-        "f421_id_un_movto": "99"
+        "f421_id_item": "0027510",
+        "f421_id_un_movto": "001"
       }
     ]
   }
