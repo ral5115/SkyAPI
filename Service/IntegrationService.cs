@@ -103,7 +103,9 @@ namespace SkyApi.Service
         {
             try
             {
-                int delayMinutes = _configuration.GetValue<int?>("FailureMonitoring:RetryDelayMinutes") ?? DefaultRetryDelayMinutes;
+                int delayMinutes = _configuration.GetValue<int?>("FailureMonitoring:RetryDelaysMinutes:0")
+                    ?? _configuration.GetValue<int?>("FailureMonitoring:RetryDelayMinutes")
+                    ?? DefaultRetryDelayMinutes;
                 DateTime now = DateTime.UtcNow;
 
                 var record = new ApiMonitorRecord

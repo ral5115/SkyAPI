@@ -16,11 +16,10 @@ namespace SkyApi.Service
         public WSUNOEESoapClient wsSiesa;
         public IConfiguration Configuration;
 
-        public WSSiesaService()
+        public WSSiesaService(IConfiguration configuration)
         {
             wsSiesa = new WSUNOEESoapClient(WSUNOEESoapClient.EndpointConfiguration.WSUNOEESoap);
-            var builder = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json");
-            Configuration = builder.Build();
+            Configuration = configuration;
         }
 
         public string SendInformationWS(string xml, string cia)
