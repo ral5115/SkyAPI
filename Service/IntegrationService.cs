@@ -75,6 +75,30 @@ namespace SkyApi.Service
             return response;
         }
 
+        private static string? BuildTransactionId(List<JObject> value)
+        {
+            JObject? first = value?.FirstOrDefault();
+            if (first == null)
+            {
+                return null;
+            }
+
+            string?[] parts =
+            {
+                first["Conector"]?.ToString(),
+                first["f4294_consec_docto"]?.ToString(),
+                first["f4294_id_tercero_prov"]?.ToString(),
+                first["f4294_id_sucursal_prov"]?.ToString()
+            };
+
+            if (parts.Any(string.IsNullOrWhiteSpace))
+            {
+                return null;
+            }
+
+            return string.Join("-", parts);
+        }
+
         private void RegisterFailure(List<JObject> value, string error)
         {
             try
@@ -84,6 +108,7 @@ namespace SkyApi.Service
 
                 var record = new ApiMonitorRecord
                 {
+                    IdTransaction = BuildTransactionId(value),
                     PayloadJson = JsonConvert.SerializeObject(value),
                     ErrorDetalle = error ?? string.Empty,
                     FechaCreacion = now,

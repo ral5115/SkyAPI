@@ -2,6 +2,7 @@ namespace SkyApi.Model
 {
     public class ApiMonitorRecord
     {
+        public string? IdTransaction { get; set; }
         public string PayloadJson { get; set; } = string.Empty;
         public string Estado { get; set; } = "PENDIENTE";
         public string ErrorDetalle { get; set; } = string.Empty;
