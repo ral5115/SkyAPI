@@ -8,6 +8,6 @@ namespace SkyApi.Service.Contracts
 {
     public interface IIntegrationService
     {
-        string ExecuteIntegration(List<JObject> value);
+        Task<string> ExecuteIntegration(List<JObject> value);
     }
 }

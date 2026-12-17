@@ -43,7 +43,7 @@ namespace SkyApi.Service
 
         }
 
-        public string ExecuteIntegration(List<JObject> value)
+        public async Task<string> ExecuteIntegration(List<JObject> value)
         {
             string response;
 
@@ -69,7 +69,7 @@ namespace SkyApi.Service
 
             if (response != SuccessMessage)
             {
-                RegisterFailure(value, response);
+                await RegisterFailure(value, response);
             }
 
             return response;
@@ -99,7 +99,7 @@ namespace SkyApi.Service
             return string.Join("-", parts);
         }
 
-        private void RegisterFailure(List<JObject> value, string error)
+        private async Task RegisterFailure(List<JObject> value, string error)
         {
             try
             {
@@ -116,7 +116,7 @@ namespace SkyApi.Service
                     ProximoIntento = now.AddMinutes(delayMinutes)
                 };
 
-                _apiMonitorRepository.InsertFailureAsync(record).GetAwaiter().GetResult();
+                await _apiMonitorRepository.InsertFailureAsync(record);
             }
             catch (Exception ex)
             {
