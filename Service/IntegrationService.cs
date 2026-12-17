@@ -46,13 +46,15 @@ namespace SkyApi.Service
         public async Task<string> ExecuteIntegration(List<JObject> value)
         {
             string response;
+            string? xmlEnviado = null;
 
             try
             {
                 //llama la estructura del conector
                 DataSet structure = _conectorRepository.GetStruct();
                 //Crea el plano
-                string Plano = _planeBuilder.BuildPlane(value, structure);              
+                string Plano = _planeBuilder.BuildPlane(value, structure);
+                xmlEnviado = Plano;
                 //Crea plano sin etiquetas
                 String PlanoSinEtiquetas = Plano.Replace("<Linea>", "").Replace("</Linea>", "");
                 //Extrae compañia
@@ -69,7 +71,7 @@ namespace SkyApi.Service
 
             if (response != SuccessMessage)
             {
-                await RegisterFailure(value, response);
+                await RegisterFailure(value, response, xmlEnviado);
             }
 
             return response;
@@ -99,7 +101,7 @@ namespace SkyApi.Service
             return string.Join("-", parts);
         }
 
-        private async Task RegisterFailure(List<JObject> value, string error)
+        private async Task RegisterFailure(List<JObject> value, string error, string? xmlEnviado)
         {
             try
             {
@@ -112,6 +114,7 @@ namespace SkyApi.Service
                 {
                     IdTransaction = BuildTransactionId(value),
                     PayloadJson = JsonConvert.SerializeObject(value),
+                    XmlEnviado = xmlEnviado,
                     ErrorDetalle = error ?? string.Empty,
                     FechaCreacion = now,
                     UltimoIntento = now,
