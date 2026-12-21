@@ -1,5 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using SkyApi.Repository;
+using SkyApi.Repository.Contracts;
+using SkyApi.Service;
+using SkyApi.Service.Contracts;
 using SkyApi.Worker;
 
 await Host.CreateDefaultBuilder(args)
@@ -15,6 +19,15 @@ await Host.CreateDefaultBuilder(args)
             .Validate(options => options.StaleProcessingTimeoutMinutes > 0,
                 "FailureMonitoring:StaleProcessingTimeoutMinutes must be positive.")
             .ValidateOnStart();
+
+        services.AddScoped<ApiMonitorRepository>();
+        services.AddScoped<IApiMonitorRepository>(provider => provider.GetRequiredService<ApiMonitorRepository>());
+        services.AddScoped<IApiMonitorProcessingRepository>(provider => provider.GetRequiredService<ApiMonitorRepository>());
+        services.AddScoped<IWSSiesaService, WSSiesaService>();
+        services.AddScoped<IPlaneBuilderService, PlaneBuilderService>();
+        services.AddScoped<IConectorStructRepository, ConectorStructRepository>();
+        services.AddScoped<IIntegrationService, IntegrationService>();
+        services.AddHostedService<ApiMonitorWorker>();
     })
     .Build()
     .RunAsync();

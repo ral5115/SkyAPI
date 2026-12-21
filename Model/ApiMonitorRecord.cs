@@ -2,6 +2,7 @@ namespace SkyApi.Model
 {
     public class ApiMonitorRecord
     {
+        public long Id { get; set; }
         public string? IdTransaction { get; set; }
         public string PayloadJson { get; set; } = string.Empty;
         public string? XmlEnviado { get; set; }

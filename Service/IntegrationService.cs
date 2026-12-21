@@ -55,12 +55,7 @@ namespace SkyApi.Service
                 //Crea el plano
                 string Plano = _planeBuilder.BuildPlane(value, structure);
                 xmlEnviado = Plano;
-                //Crea plano sin etiquetas
-                String PlanoSinEtiquetas = Plano.Replace("<Linea>", "").Replace("</Linea>", "");
-                //Extrae compañia
-                string cia = PlanoSinEtiquetas.Substring(17, 1);                
-                //Envio de informacion por web service de Siesa
-                response = _wsSiesa.SendInformationWS(Plano, cia);
+                response = SendXml(Plano);
 
             }
             catch (Exception e)
@@ -69,12 +64,24 @@ namespace SkyApi.Service
                 response = e.Message;
             }
 
-            if (response != SuccessMessage)
+            if (!IsSuccessfulResponse(response))
             {
                 await RegisterFailure(value, response, xmlEnviado);
             }
 
             return response;
+        }
+
+        public string SendXml(string xml)
+        {
+            string planoSinEtiquetas = xml.Replace("<Linea>", "").Replace("</Linea>", "");
+            string cia = planoSinEtiquetas.Substring(17, 1);
+            return _wsSiesa.SendInformationWS(xml, cia);
+        }
+
+        public bool IsSuccessfulResponse(string? response)
+        {
+            return response == SuccessMessage;
         }
 
         private static string? BuildTransactionId(List<JObject> value)
