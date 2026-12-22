@@ -25,14 +25,14 @@ namespace SkyApi.Controllers
         // POST api/values
         [HttpPost]
         //[Authorize]
-        public async Task<string> Post([FromBody] List<JObject> value)
+        public string Post([FromBody] List<JObject> value)
         {
             if (value == null)
             {
                 return "invalid request: no playload";
             }
 
-            return await _integrationService.ExecuteIntegration(value);
+            return _integrationService.ExecuteIntegration(value);
         }
 
         [Route("Query")]

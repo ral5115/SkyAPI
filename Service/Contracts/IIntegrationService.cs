@@ -8,7 +8,7 @@ namespace SkyApi.Service.Contracts
 {
     public interface IIntegrationService
     {
-        Task<string> ExecuteIntegration(List<JObject> value);
+        string ExecuteIntegration(List<JObject> value);
         string SendXml(string xml);
         bool IsSuccessfulResponse(string? response);
     }

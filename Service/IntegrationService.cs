@@ -43,7 +43,7 @@ namespace SkyApi.Service
 
         }
 
-        public async Task<string> ExecuteIntegration(List<JObject> value)
+        public string ExecuteIntegration(List<JObject> value)
         {
             string response;
             string? xmlEnviado = null;
@@ -64,9 +64,14 @@ namespace SkyApi.Service
                 response = e.Message;
             }
 
+
             if (!IsSuccessfulResponse(response))
             {
-                await RegisterFailure(value, response, xmlEnviado);
+                RegisterFailure(value, response, xmlEnviado);
+            }
+            else
+            {
+                RegisterSuccess(value);
             }
 
             return response;
@@ -108,7 +113,26 @@ namespace SkyApi.Service
             return string.Join("-", parts);
         }
 
-        private async Task RegisterFailure(List<JObject> value, string error, string? xmlEnviado)
+        private void RegisterSuccess(List<JObject> value)
+        {
+            string? transactionId = BuildTransactionId(value);
+            if (string.IsNullOrWhiteSpace(transactionId) || transactionId.Length > 200)
+            {
+                _logger.LogWarning("Could not mark successful transaction in api_monitor: transaction ID is missing or too long.");
+                return;
+            }
+
+            try
+            {
+                _apiMonitorRepository.MarkTransactionSucceededAsync(transactionId, DateTime.UtcNow).Wait();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Could not mark successful transaction in api_monitor.");
+            }
+        }
+
+        private void RegisterFailure(List<JObject> value, string error, string? xmlEnviado)
         {
             try
             {
@@ -128,7 +152,7 @@ namespace SkyApi.Service
                     ProximoIntento = now.AddMinutes(delayMinutes)
                 };
 
-                await _apiMonitorRepository.InsertFailureAsync(record);
+                _apiMonitorRepository.InsertFailureAsync(record).Wait();
             }
             catch (Exception ex)
             {

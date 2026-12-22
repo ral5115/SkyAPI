@@ -5,11 +5,14 @@ namespace SkyApi.Repository.Contracts
     public interface IApiMonitorRepository
     {
         Task InsertFailureAsync(ApiMonitorRecord record, CancellationToken cancellationToken = default);
+
+        Task MarkTransactionSucceededAsync(string transactionId, DateTime attemptedAtUtc,
+            CancellationToken cancellationToken = default);
     }
 
     public interface IApiMonitorClaimRepository
     {
-        Task<ApiMonitorRecord?> ClaimNextDueAsync(CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<ApiMonitorRecord>> ClaimNextDueAsync(CancellationToken cancellationToken = default);
     }
 
     public interface IApiMonitorProcessingRepository : IApiMonitorClaimRepository
