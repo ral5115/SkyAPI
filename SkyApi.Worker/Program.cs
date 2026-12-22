@@ -18,6 +18,33 @@ await Host.CreateDefaultBuilder(args)
                 "FailureMonitoring:PollingIntervalSeconds must be positive.")
             .Validate(options => options.StaleProcessingTimeoutMinutes > 0,
                 "FailureMonitoring:StaleProcessingTimeoutMinutes must be positive.")
+            .Validate(options => options.WindowStartTime >= TimeSpan.Zero
+                && options.WindowStartTime < TimeSpan.FromDays(1)
+                && options.WindowEndTime >= TimeSpan.Zero
+                && options.WindowEndTime < TimeSpan.FromDays(1)
+                && options.WindowStartTime != options.WindowEndTime,
+                "FailureMonitoring window times must be valid and different.")
+            .Validate(options =>
+            {
+                if (string.IsNullOrWhiteSpace(options.TimeZoneId))
+                {
+                    return false;
+                }
+
+                try
+                {
+                    _ = TimeZoneInfo.FindSystemTimeZoneById(options.TimeZoneId);
+                    return true;
+                }
+                catch (TimeZoneNotFoundException)
+                {
+                    return false;
+                }
+                catch (InvalidTimeZoneException)
+                {
+                    return false;
+                }
+            }, "FailureMonitoring:TimeZoneId must identify a valid timezone.")
             .ValidateOnStart();
 
         services.AddScoped<ApiMonitorRepository>();

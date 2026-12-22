@@ -14,6 +14,7 @@ public sealed class ApiMonitorWorker : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly FailureMonitoringOptions _options;
     private readonly ILogger<ApiMonitorWorker> _logger;
+    private readonly TimeZoneInfo _timeZone;
 
     public ApiMonitorWorker(IServiceScopeFactory scopeFactory, IOptions<FailureMonitoringOptions> options,
         ILogger<ApiMonitorWorker> logger)
@@ -21,6 +22,7 @@ public sealed class ApiMonitorWorker : BackgroundService
         _scopeFactory = scopeFactory;
         _options = options.Value;
         _logger = logger;
+        _timeZone = TimeZoneInfo.FindSystemTimeZoneById(_options.TimeZoneId);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -31,16 +33,46 @@ public sealed class ApiMonitorWorker : BackgroundService
 
             try
             {
+                DateTimeOffset nowUtc = DateTimeOffset.UtcNow;
+                DateTimeOffset localNow = TimeZoneInfo.ConvertTime(nowUtc, _timeZone);
+                if (!IsWithinProcessingWindow(localNow.TimeOfDay))
+                {
+                    TimeSpan delay = GetDelayUntilWindowStart(localNow);
+                    _logger.LogInformation("Worker is outside its processing window and will resume in {Delay}.", delay);
+                    await Task.Delay(delay, stoppingToken);
+                    continue;
+                }
+
                 using var scope = _scopeFactory.CreateScope();
                 var repository = scope.ServiceProvider.GetRequiredService<IApiMonitorProcessingRepository>();
                 DateTime staleBeforeUtc = DateTime.UtcNow.AddMinutes(-_options.StaleProcessingTimeoutMinutes);
                 await repository.RecoverStaleClaimsAsync(staleBeforeUtc, stoppingToken);
 
-                ApiMonitorRecord? record = await repository.ClaimNextDueAsync(stoppingToken);
-                if (record != null)
+                IReadOnlyList<ApiMonitorRecord> records = await repository.ClaimNextDueAsync(stoppingToken);
+                if (records.Count > 0)
                 {
                     waitBeforePolling = false;
-                    await ProcessRecordAsync(record, repository, scope.ServiceProvider, stoppingToken);
+                    foreach (ApiMonitorRecord record in records)
+                    {
+                        DateTimeOffset recordLocalTime = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, _timeZone);
+                        if (!IsWithinProcessingWindow(recordLocalTime.TimeOfDay))
+                        {
+                            break;
+                        }
+
+                        try
+                        {
+                            await ProcessRecordAsync(record, repository, scope.ServiceProvider, stoppingToken);
+                        }
+                        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                        {
+                            throw;
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, "Error processing api_monitor record {RecordId}.", record.Id);
+                        }
+                    }
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -65,6 +97,29 @@ public sealed class ApiMonitorWorker : BackgroundService
                 }
             }
         }
+    }
+
+    private bool IsWithinProcessingWindow(TimeSpan currentTime)
+    {
+        if (_options.WindowStartTime < _options.WindowEndTime)
+        {
+            return currentTime >= _options.WindowStartTime && currentTime < _options.WindowEndTime;
+        }
+
+        return currentTime >= _options.WindowStartTime || currentTime < _options.WindowEndTime;
+    }
+
+    private TimeSpan GetDelayUntilWindowStart(DateTimeOffset localNow)
+    {
+        DateTime nextStartLocal = DateTime.SpecifyKind(
+            localNow.Date.Add(_options.WindowStartTime), DateTimeKind.Unspecified);
+        if (localNow.TimeOfDay >= _options.WindowStartTime)
+        {
+            nextStartLocal = nextStartLocal.AddDays(1);
+        }
+
+        DateTime nextStartUtc = TimeZoneInfo.ConvertTimeToUtc(nextStartLocal, _timeZone);
+        return nextStartUtc - localNow.UtcDateTime;
     }
 
     private async Task ProcessRecordAsync(ApiMonitorRecord record, IApiMonitorProcessingRepository repository,

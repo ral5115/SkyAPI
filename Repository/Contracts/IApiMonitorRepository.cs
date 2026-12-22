@@ -17,14 +17,17 @@ namespace SkyApi.Repository.Contracts
 
     public interface IApiMonitorProcessingRepository : IApiMonitorClaimRepository
     {
+        // Returns the number of rows recovered.
         Task<int> RecoverStaleClaimsAsync(DateTime staleBeforeUtc, CancellationToken cancellationToken = default);
 
+        // Returns false if the row no longer matches the original claim and was not marked invalid.
         Task<bool> MarkInvalidXmlAsync(long id, DateTime claimedAtUtc, string errorDetail,
             CancellationToken cancellationToken = default);
 
+        // Returns false if the row no longer matches the original claim and was not marked exhausted.
         Task<bool> MarkExhaustedAsync(long id, DateTime claimedAtUtc, CancellationToken cancellationToken = default);
 
-        // Returns false if the row no longer matches the original claim.
+        // Returns false if the row no longer matches the original claim and was not marked succeeded.
         Task<bool> MarkSucceededAsync(long id, DateTime claimedAtUtc, DateTime attemptedAtUtc,
             CancellationToken cancellationToken = default);
 
