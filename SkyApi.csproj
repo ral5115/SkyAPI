@@ -9,6 +9,8 @@
 
 	<ItemGroup>
 	  <None Include="SkyApi.Worker\SkyApi.Worker.csproj" />
+	  <Compile Include="SkyApi.Worker\ApiMonitorWorker.cs" />
+	  <Compile Include="SkyApi.Worker\FailureMonitoringOptions.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
