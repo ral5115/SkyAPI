@@ -6,7 +6,7 @@ using System.Data;
 
 namespace SkyApi.Repository
 {
-    public class ApiMonitorRepository : IApiMonitorRepository, IApiMonitorProcessingRepository
+    public class ApiMonitorRepository : IApiMonitorRepository, IApiMonitorProcessingRepository, IApiMonitorQueryRepository
     {
         private readonly string _connectionString;
 
@@ -14,6 +14,77 @@ namespace SkyApi.Repository
         {
             _connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string 'DefaultConnection' is not configured.");
+        }
+
+        public async Task<ApiMonitorResultado> GetPageAsync(ApiMonitorQuery query, CancellationToken cancellationToken = default)
+        {
+            const string sql = @"
+                WITH filtrados AS
+                (
+                    SELECT id, id_transaction, payload_json, xml_enviado, estado, error_detalle,
+                           intentos, fecha_creacion, ultimo_intento, proximo_intento
+                    FROM dbo.api_monitor
+                    WHERE (@Id IS NULL OR id = @Id)
+                      AND (@IdTransaction IS NULL OR id_transaction = @IdTransaction)
+                      AND (@Estado IS NULL OR estado = @Estado)
+                      AND (@FechaDesde IS NULL OR fecha_creacion >= @FechaDesde)
+                      AND (@FechaHasta IS NULL OR fecha_creacion <= @FechaHasta)
+                )
+                SELECT conteo.total, pagina.id, pagina.id_transaction, pagina.payload_json, pagina.xml_enviado,
+                       pagina.estado, pagina.error_detalle, pagina.intentos, pagina.fecha_creacion,
+                       pagina.ultimo_intento, pagina.proximo_intento
+                FROM (SELECT COUNT_BIG(*) AS total FROM filtrados) AS conteo
+                OUTER APPLY
+                (
+                    SELECT * FROM filtrados
+                    ORDER BY fecha_creacion DESC, id DESC
+                    OFFSET @Offset ROWS FETCH NEXT @Limite ROWS ONLY
+                ) AS pagina
+                ORDER BY pagina.fecha_creacion DESC, pagina.id DESC;";
+
+            var records = new List<ApiMonitorRecord>();
+            await using var connection = new SqlConnection(_connectionString);
+            await using var command = new SqlCommand(sql, connection);
+            command.Parameters.Add("@Id", SqlDbType.BigInt).Value = (object?)query.Id ?? DBNull.Value;
+            command.Parameters.Add("@IdTransaction", SqlDbType.VarChar, 200).Value = (object?)query.IdTransaction ?? DBNull.Value;
+            command.Parameters.Add("@Estado", SqlDbType.VarChar, 20).Value = (object?)query.Estado ?? DBNull.Value;
+            command.Parameters.Add("@FechaDesde", SqlDbType.DateTime2).Value = (object?)query.FechaDesde?.UtcDateTime ?? DBNull.Value;
+            command.Parameters.Add("@FechaHasta", SqlDbType.DateTime2).Value = (object?)query.FechaHasta?.UtcDateTime ?? DBNull.Value;
+            command.Parameters.Add("@Offset", SqlDbType.BigInt).Value = ((long)query.Pagina - 1) * query.TamanoPagina;
+            command.Parameters.Add("@Limite", SqlDbType.Int).Value = query.TamanoPagina;
+
+            await connection.OpenAsync(cancellationToken);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                throw new InvalidOperationException("The monitor query did not return a total.");
+            }
+
+            long total = reader.GetInt64(0);
+            do
+            {
+                if (reader.IsDBNull(1))
+                {
+                    continue;
+                }
+
+                records.Add(new ApiMonitorRecord
+                {
+                    Id = reader.GetInt64(1),
+                    IdTransaction = reader.IsDBNull(2) ? null : reader.GetString(2),
+                    PayloadJson = reader.GetString(3),
+                    XmlEnviado = reader.IsDBNull(4) ? null : reader.GetString(4),
+                    Estado = reader.GetString(5),
+                    ErrorDetalle = reader.GetString(6),
+                    Intentos = reader.GetInt32(7),
+                    FechaCreacion = DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc),
+                    UltimoIntento = DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc),
+                    ProximoIntento = DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)
+                });
+            }
+            while (await reader.ReadAsync(cancellationToken));
+
+            return new ApiMonitorResultado(records, total);
         }
 
         public async Task<IReadOnlyList<ApiMonitorRecord>> ClaimNextDueAsync(CancellationToken cancellationToken = default)

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SkyApi.Repository;
@@ -13,6 +14,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers().AddNewtonsoftJson();
+builder.Services.AddCors();
+builder.Services.AddSingleton<ICorsPolicyProvider, SameHostCorsPolicyProvider>();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c => {
@@ -67,6 +70,7 @@ builder.Services.AddScoped<IConectorStructRepository, ConectorStructRepository>(
 builder.Services.AddScoped<ApiMonitorRepository>();
 builder.Services.AddScoped<IApiMonitorRepository>(provider => provider.GetRequiredService<ApiMonitorRepository>());
 builder.Services.AddScoped<IApiMonitorProcessingRepository>(provider => provider.GetRequiredService<ApiMonitorRepository>());
+builder.Services.AddScoped<IApiMonitorQueryRepository>(provider => provider.GetRequiredService<ApiMonitorRepository>());
 
 builder.Services.AddOptions<FailureMonitoringOptions>()
     .Bind(builder.Configuration.GetSection(FailureMonitoringOptions.SectionName))
@@ -119,6 +123,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors(SameHostCorsPolicyProvider.PolicyName);
 app.UseAuthentication();
 app.UseAuthorization();
 
